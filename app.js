@@ -30,11 +30,6 @@ const els = {
   emptyTitle: document.getElementById("emptyTitle"),
   emptyMessage: document.getElementById("emptyMessage"),
   resetFiltersBtn: document.getElementById("resetFiltersBtn"),
-  jsonPreviewCode: document.getElementById("jsonPreviewCode"),
-  copyJsonBtn: document.getElementById("copyJsonBtn"),
-  downloadJsonBtn: document.getElementById("downloadJsonBtn"),
-  openAddGameBtn: document.getElementById("openAddGameBtn"),
-  openAddGameBtn2: document.getElementById("openAddGameBtn2"),
   backToCatalogBtn: document.getElementById("backToCatalogBtn"),
   playerTitle: document.getElementById("playerTitle"),
   playerMeta: document.getElementById("playerMeta"),
@@ -52,11 +47,6 @@ const els = {
   customDeleteRow: document.getElementById("customDeleteRow"),
   deleteCustomGameBtn: document.getElementById("deleteCustomGameBtn"),
   moreGamesGrid: document.getElementById("moreGamesGrid"),
-  addGameDialog: document.getElementById("addGameDialog"),
-  addGameForm: document.getElementById("addGameForm"),
-  closeAddGameBtn: document.getElementById("closeAddGameBtn"),
-  cancelAddGameBtn: document.getElementById("cancelAddGameBtn"),
-  addGameError: document.getElementById("addGameError"),
   toast: document.getElementById("toast"),
 };
 
@@ -107,6 +97,8 @@ function parseIframeConfig(rawInput, fallbackTitle = "Game") {
 
   let src = "";
   let title = fallbackTitle;
+  let allow = "";
+  let referrerpolicy = "no-referrer";
 
   if (input.toLowerCase().includes("<iframe")) {
     const parser = new DOMParser();
@@ -115,6 +107,9 @@ function parseIframeConfig(rawInput, fallbackTitle = "Game") {
     if (!iframeEl) return null;
     src = (iframeEl.getAttribute("src") || "").trim();
     title = (iframeEl.getAttribute("title") || fallbackTitle).trim() || fallbackTitle;
+    allow = (iframeEl.getAttribute("allow") || "").trim();
+    const parsedRef = (iframeEl.getAttribute("referrerpolicy") || "").trim();
+    if (parsedRef) referrerpolicy = parsedRef;
   } else {
     src = input;
   }
@@ -122,7 +117,7 @@ function parseIframeConfig(rawInput, fallbackTitle = "Game") {
   if (!isSafeEmbedUrl(src)) return null;
 
   const cleanTag = `<iframe src="${escapeAttr(src)}" title="${escapeAttr(title)}" allowfullscreen></iframe>`;
-  return { src, title, iframeTag: cleanTag };
+  return { src, title, allow, referrerpolicy, iframeTag: cleanTag };
 }
 
 function isSafeEmbedUrl(url) {
@@ -144,16 +139,6 @@ function escapeAttr(str) {
     .replaceAll('"', "&quot;")
     .replaceAll("<", "&lt;")
     .replaceAll(">", "&gt;");
-}
-
-function slugify(str) {
-  return (
-    String(str)
-      .toLowerCase()
-      .replace(/[^a-z0-9]+/g, "-")
-      .replace(/^-+|-+$/g, "")
-      .slice(0, 40) || "custom-game"
-  );
 }
 
 function heartSvg(filled) {
@@ -364,8 +349,7 @@ function renderCatalog() {
     els.emptyState.hidden = false;
     if (allGames().length === 0) {
       els.emptyTitle.textContent = "No games added yet";
-      els.emptyMessage.textContent =
-        "Use the Add Game button or add iframe entries directly to games.json.";
+      els.emptyMessage.textContent = "Check back soon for new games.";
       els.resetFiltersBtn.hidden = true;
     } else if (state.activeCategory === "Favorites" && !state.search) {
       els.emptyTitle.textContent = "No favorite games yet";
@@ -385,26 +369,6 @@ function renderCatalog() {
     els.emptyState.hidden = true;
     list.forEach((game) => els.gamesGrid.appendChild(createGameCard(game)));
   }
-
-  renderJsonPreview();
-}
-
-function exportableJson() {
-  const clean = allGames().map((g) => ({
-    id: g.id,
-    title: g.title,
-    category: g.category,
-    players: g.players || "Single Player",
-    controls: g.controls || "",
-    description: g.description || "",
-    thumbnail: g.thumbnail || "",
-    iframe: g.iframe,
-  }));
-  return JSON.stringify(clean, null, 2);
-}
-
-function renderJsonPreview() {
-  els.jsonPreviewCode.textContent = exportableJson();
 }
 
 function toggleFavorite(id) {
@@ -444,13 +408,14 @@ function mountIframe(game) {
   const iframe = document.createElement("iframe");
   iframe.src = parsed.src;
   iframe.title = parsed.title;
+  if (parsed.allow) iframe.setAttribute("allow", parsed.allow);
   iframe.setAttribute("allowfullscreen", "");
   iframe.setAttribute("loading", "eager");
   iframe.setAttribute(
     "sandbox",
     "allow-scripts allow-same-origin allow-pointer-lock allow-forms allow-popups"
   );
-  iframe.referrerPolicy = "no-referrer";
+  iframe.referrerPolicy = parsed.referrerpolicy;
   iframe.addEventListener("error", () => {
     els.stageFallback.hidden = false;
   });
@@ -551,96 +516,6 @@ async function copyText(text, okMsg) {
   }
 }
 
-function downloadGamesJson() {
-  const blob = new Blob([exportableJson()], { type: "application/json" });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement("a");
-  a.href = url;
-  a.download = "games.json";
-  document.body.appendChild(a);
-  a.click();
-  a.remove();
-  URL.revokeObjectURL(url);
-  showToast("Downloaded games.json");
-}
-
-function openAddDialog() {
-  els.addGameError.hidden = true;
-  els.addGameForm.reset();
-  if (typeof els.addGameDialog.showModal === "function") {
-    els.addGameDialog.showModal();
-  } else {
-    els.addGameDialog.setAttribute("open", "");
-  }
-}
-
-function closeAddDialog() {
-  if (typeof els.addGameDialog.close === "function") {
-    els.addGameDialog.close();
-  } else {
-    els.addGameDialog.removeAttribute("open");
-  }
-}
-
-function handleAddGameSubmit(e) {
-  e.preventDefault();
-  els.addGameError.hidden = true;
-
-  const form = new FormData(els.addGameForm);
-  const title = String(form.get("title") || "").trim();
-  const category = String(form.get("category") || "Arcade").trim();
-  const controls = String(form.get("controls") || "").trim();
-  const description = String(form.get("description") || "").trim();
-  const rawIframe = String(form.get("iframe") || "").trim();
-  const thumbnail = String(form.get("thumbnail") || "").trim();
-
-  if (!title) {
-    els.addGameError.textContent = "Please enter a game title.";
-    els.addGameError.hidden = false;
-    return;
-  }
-
-  const parsed = parseIframeConfig(rawIframe, title);
-  if (!parsed) {
-    els.addGameError.textContent =
-      "Enter a valid <iframe src=\"...\"> tag or an http(s) / relative ./games/ URL.";
-    els.addGameError.hidden = false;
-    return;
-  }
-
-  if (thumbnail && !isSafeEmbedUrl(thumbnail)) {
-    els.addGameError.textContent = "Thumbnail must be a valid http(s) or relative URL.";
-    els.addGameError.hidden = false;
-    return;
-  }
-
-  const baseId = slugify(title);
-  let id = baseId;
-  let counter = 2;
-  while (allGames().some((g) => g.id === id)) {
-    id = `${baseId}-${counter++}`;
-  }
-
-  const newGame = {
-    id,
-    title,
-    category,
-    players: "Single Player",
-    controls: controls || "Mouse or Keyboard",
-    description: description || `Play ${title} directly in your browser.`,
-    thumbnail,
-    iframe: parsed.iframeTag,
-  };
-
-  state.customGames.push(newGame);
-  writeJsonStorage(STORAGE_KEYS.customGames, state.customGames);
-
-  closeAddDialog();
-  renderCatalog();
-  showToast(`Added ${title}`);
-  openGame(id);
-}
-
 function handleDeleteCustomGame() {
   const id = state.activeGameId;
   if (!id || !isCustomGame(id)) return;
@@ -670,12 +545,6 @@ function handleHashRoute() {
     state.activeCategory = "Recent";
     updateNavHighlight();
     renderCatalog();
-  } else if (hash === "#json-guide") {
-    if (state.activeGameId) closePlayer(false);
-    setTimeout(() => {
-      const el = document.getElementById("json-guide");
-      if (el) el.scrollIntoView({ behavior: "smooth" });
-    }, 30);
   } else {
     if (state.activeGameId) closePlayer(false);
     else {
@@ -733,20 +602,11 @@ function wireEvents() {
 
   els.playerFullscreenBtn.addEventListener("click", toggleFullscreen);
 
-  els.copyJsonBtn.addEventListener("click", () =>
-    copyText(exportableJson(), "Copied games.json")
-  );
-  els.downloadJsonBtn.addEventListener("click", downloadGamesJson);
   els.copySnippetBtn.addEventListener("click", () => {
     const game = allGames().find((g) => g.id === state.activeGameId);
     if (game) copyText(game.iframe, "Copied iframe snippet");
   });
 
-  els.openAddGameBtn.addEventListener("click", openAddDialog);
-  els.openAddGameBtn2.addEventListener("click", openAddDialog);
-  els.closeAddGameBtn.addEventListener("click", closeAddDialog);
-  els.cancelAddGameBtn.addEventListener("click", closeAddDialog);
-  els.addGameForm.addEventListener("submit", handleAddGameSubmit);
   els.deleteCustomGameBtn.addEventListener("click", handleDeleteCustomGame);
 
   document.getElementById("brandLink").addEventListener("click", () => {
@@ -766,15 +626,11 @@ function wireEvents() {
   document.addEventListener("keydown", (e) => {
     const tag = (e.target && e.target.tagName) || "";
     const typing = tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT";
-    if (e.key === "/" && !typing && !state.activeGameId && !els.addGameDialog.open) {
+    if (e.key === "/" && !typing && !state.activeGameId) {
       e.preventDefault();
       els.searchInput.focus();
-    } else if (e.key === "Escape") {
-      if (state.isExpanded) {
-        exitExpandedMode();
-      } else if (els.addGameDialog.open) {
-        closeAddDialog();
-      }
+    } else if (e.key === "Escape" && state.isExpanded) {
+      exitExpandedMode();
     }
   });
 
@@ -790,7 +646,6 @@ async function init() {
     if (!Array.isArray(data)) throw new Error("games.json must contain an array");
     state.baseGames = data;
   } catch (err) {
-    els.jsonPreviewCode.textContent = "Could not load ./games.json.";
     showToast("Could not load games.json");
   }
   handleHashRoute();

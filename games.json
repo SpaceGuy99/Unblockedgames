@@ -1,1 +1,22 @@
-[]
+[
+  {
+    "id": "tomb-of-the-mask",
+    "title": "Tomb of the Mask",
+    "category": "Arcade",
+    "players": "Single Player",
+    "controls": "Arrows, WASD, or Swipe",
+    "description": "Dash from wall to wall through vertical mazes, collect dots and coins, and dodge traps before the rising hazard catches up.",
+    "thumbnail": "./src/assets/images/cover_tomb_mask.jpg",
+    "iframe": "<iframe id=\"gameFrame\" allowfullscreen=\"\" src=\"https://htmlxm.github.io/h8/tomb-of-the-mask/\" title=\"Tomb of the Mask\"></iframe>"
+  },
+  {
+    "id": "balatro",
+    "title": "Balatro",
+    "category": "Card",
+    "players": "Single Player",
+    "controls": "Mouse or Touch",
+    "description": "Build synergistic poker hands, unlock game-changing jokers, and push your chip multipliers higher across escalating blinds.",
+    "thumbnail": "./src/assets/images/cover_balatro_1798098289057.jpg",
+    "iframe": "<iframe id=\"gameFrame\" src=\"https://script.google.com/macros/s/AKfycbxj5pRKuPYl30OlHCBICZRhFSxMGGrZ_qMbtso9enrgIJrpRDoEE1LydYKkY0_cLNOWZQ/exec\" title=\"Balatro Unblocked\" referrerpolicy=\"no-referrer-when-downgrade\" allow=\"fullscreen; autoplay; gamepad; clipboard-read; clipboard-write\" allowfullscreen=\"\" style=\"width: 100%; height: 100%;\"></iframe>"
+  }
+]

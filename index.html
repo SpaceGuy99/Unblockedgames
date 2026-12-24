@@ -3,12 +3,12 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Hallpass Arcade</title>
+    <title>Fun Finally Found</title>
     <meta
       name="description"
       content="A simple unblocked browser games website storing every game as an iframe in a JSON catalog."
     />
-    <meta property="og:title" content="Hallpass Arcade" />
+    <meta property="og:title" content="Fun Finally Found" />
     <meta
       property="og:description"
       content="A simple unblocked browser games website storing every game as an iframe in a JSON catalog."
@@ -31,16 +31,13 @@
   <body>
     <header class="topbar">
       <div class="topbar-inner">
-        <a href="#home" class="brand" id="brandLink">Hallpass Arcade</a>
+        <a href="#home" class="brand" id="brandLink">Fun Finally Found</a>
 
         <nav class="topnav" aria-label="Primary">
           <a href="#home" class="nav-link is-active" data-nav="all">All Games</a>
           <a href="#favorites" class="nav-link" data-nav="favorites">Favorites</a>
           <a href="#recent" class="nav-link" data-nav="recent">Recent</a>
-          <a href="#json-guide" class="nav-link" data-nav="json">JSON Guide</a>
         </nav>
-
-        <button type="button" class="btn btn-primary" id="openAddGameBtn">Add Game</button>
       </div>
     </header>
 
@@ -50,10 +47,7 @@
         <div class="hero">
           <div class="hero-copy">
             <h1>Pick a game and play right in your browser.</h1>
-            <p class="hero-sub">
-              Every game below loads inside an iframe pulled straight from
-              <code>games.json</code>. No accounts, no popups, just instant play.
-            </p>
+            <p class="hero-sub">No accounts, no popups, just instant play.</p>
           </div>
           <div class="hero-controls">
             <div class="search-wrap">
@@ -104,27 +98,6 @@
           <p id="emptyMessage">Try clearing your search or choosing another category.</p>
           <button type="button" class="btn btn-secondary" id="resetFiltersBtn">Reset Filters</button>
         </div>
-
-        <section id="json-guide" class="json-section">
-          <div class="json-header">
-            <div>
-              <h2>How games.json works</h2>
-              <p>
-                Add, reorder, or swap games by editing <code>games.json</code>. Each entry
-                stores a standard HTML <code>&lt;iframe&gt;</code> tag alongside its title,
-                category, and controls.
-              </p>
-            </div>
-            <div class="json-actions">
-              <button type="button" class="btn btn-secondary" id="copyJsonBtn">Copy JSON</button>
-              <button type="button" class="btn btn-secondary" id="downloadJsonBtn">
-                Download games.json
-              </button>
-              <button type="button" class="btn btn-primary" id="openAddGameBtn2">Add Game</button>
-            </div>
-          </div>
-          <pre class="json-preview"><code id="jsonPreviewCode">Loading games.json...</code></pre>
-        </section>
       </section>
 
       <!-- Active Player View -->
@@ -206,116 +179,11 @@
 
     <footer class="footer">
       <div class="footer-inner">
-        <span>Hallpass Arcade</span>
+        <span>Fun Finally Found</span>
         <span class="footer-sep" aria-hidden="true">·</span>
         <span>Built with HTML, CSS, JavaScript, and games.json</span>
       </div>
     </footer>
-
-    <!-- Add Game Modal -->
-    <dialog id="addGameDialog" class="modal" aria-labelledby="addGameTitle">
-      <form id="addGameForm" class="modal-form" method="dialog">
-        <div class="modal-head">
-          <h2 id="addGameTitle">Add an iframe game</h2>
-          <button type="button" class="icon-btn" id="closeAddGameBtn" aria-label="Close modal">
-            <svg
-              width="18"
-              height="18"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="2"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              aria-hidden="true"
-            >
-              <path d="M18 6 6 18"></path>
-              <path d="m6 6 12 12"></path>
-            </svg>
-          </button>
-        </div>
-
-        <p class="modal-desc">
-          Paste an <code>&lt;iframe&gt;</code> tag or a direct game URL. Added games are saved in
-          your browser and included when you download <code>games.json</code>.
-        </p>
-
-        <div class="field">
-          <label for="gameTitleInput">Game Title</label>
-          <input
-            type="text"
-            id="gameTitleInput"
-            name="title"
-            required
-            maxlength="60"
-            placeholder="e.g. Checkers"
-          />
-        </div>
-
-        <div class="field-row">
-          <div class="field">
-            <label for="gameCategoryInput">Category</label>
-            <select id="gameCategoryInput" name="category">
-              <option value="Arcade">Arcade</option>
-              <option value="Puzzle">Puzzle</option>
-              <option value="Strategy">Strategy</option>
-              <option value="Classic">Classic</option>
-              <option value="Sports">Sports</option>
-            </select>
-          </div>
-          <div class="field">
-            <label for="gameControlsInput">Controls</label>
-            <input
-              type="text"
-              id="gameControlsInput"
-              name="controls"
-              maxlength="80"
-              placeholder="e.g. Arrows or WASD"
-            />
-          </div>
-        </div>
-
-        <div class="field">
-          <label for="gameIframeInput">Iframe tag or URL</label>
-          <textarea
-            id="gameIframeInput"
-            name="iframe"
-            rows="3"
-            required
-            placeholder='<iframe src="https://example.com/game/" title="My Game" allowfullscreen></iframe>'
-          ></textarea>
-        </div>
-
-        <div class="field">
-          <label for="gameDescriptionInput">Short description</label>
-          <input
-            type="text"
-            id="gameDescriptionInput"
-            name="description"
-            maxlength="160"
-            placeholder="One line explaining how to play."
-          />
-        </div>
-
-        <div class="field">
-          <label for="gameThumbInput">Thumbnail URL (optional)</label>
-          <input
-            type="url"
-            id="gameThumbInput"
-            name="thumbnail"
-            placeholder="https://example.com/cover.jpg"
-          />
-        </div>
-
-        <p class="form-error" id="addGameError" role="alert" hidden></p>
-
-        <div class="modal-actions">
-          <button type="button" class="btn btn-secondary" id="cancelAddGameBtn">Cancel</button>
-          <button type="submit" class="btn btn-primary">Save Game</button>
-        </div>
-      </form>
-    </dialog>
-
     <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
 
     <script type="module" src="./app.js"></script>
