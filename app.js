@@ -362,15 +362,23 @@ function renderCatalog() {
   if (list.length === 0) {
     els.gamesGrid.hidden = true;
     els.emptyState.hidden = false;
-    if (state.activeCategory === "Favorites" && !state.search) {
+    if (allGames().length === 0) {
+      els.emptyTitle.textContent = "No games added yet";
+      els.emptyMessage.textContent =
+        "Use the Add Game button or add iframe entries directly to games.json.";
+      els.resetFiltersBtn.hidden = true;
+    } else if (state.activeCategory === "Favorites" && !state.search) {
       els.emptyTitle.textContent = "No favorite games yet";
       els.emptyMessage.textContent = "Click the heart on any game card to pin it here.";
+      els.resetFiltersBtn.hidden = true;
     } else if (state.activeCategory === "Recent" && !state.search) {
       els.emptyTitle.textContent = "No recently played games";
       els.emptyMessage.textContent = "Launch any game to see your recent history here.";
+      els.resetFiltersBtn.hidden = true;
     } else {
       els.emptyTitle.textContent = "No matching games";
       els.emptyMessage.textContent = "Try clearing your search or choosing another category.";
+      els.resetFiltersBtn.hidden = false;
     }
   } else {
     els.gamesGrid.hidden = false;
