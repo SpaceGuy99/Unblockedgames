@@ -1,0 +1,6 @@
+{
+  "name": "Hallpass Arcade",
+  "description": "A simple unblocked browser games website storing every game as an iframe in a JSON catalog.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

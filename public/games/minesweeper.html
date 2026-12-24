@@ -1,0 +1,346 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Minesweeper</title>
+    <style>
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      html,
+      body {
+        height: 100%;
+        background: #0e1218;
+        color: #f3f5f8;
+        font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        overflow: hidden;
+      }
+      body {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        padding: 16px;
+        gap: 14px;
+        user-select: none;
+      }
+      .hud {
+        width: min(460px, 100%);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        flex-wrap: wrap;
+      }
+      .stats {
+        display: flex;
+        gap: 18px;
+        font-variant-numeric: tabular-nums;
+      }
+      .stat-label {
+        font-size: 11px;
+        color: #9aa6b8;
+        display: block;
+      }
+      .stat-val {
+        font-size: 19px;
+        font-weight: 700;
+      }
+      .actions {
+        display: flex;
+        gap: 8px;
+      }
+      button,
+      select {
+        background: #1d2430;
+        color: #f1f5f9;
+        border: 1px solid #303a4a;
+        border-radius: 6px;
+        padding: 7px 10px;
+        font-size: 13px;
+        font-weight: 600;
+        cursor: pointer;
+      }
+      button.primary {
+        background: #ef5a4a;
+        border-color: #ef5a4a;
+        color: #fff;
+      }
+      .flag-active {
+        background: #b91c1c;
+        border-color: #ef4444;
+      }
+      .grid {
+        display: grid;
+        gap: 3px;
+        background: #1b2230;
+        border: 1px solid #2b3648;
+        padding: 10px;
+        border-radius: 10px;
+        max-width: 100%;
+      }
+      .cell {
+        width: var(--cell, 34px);
+        height: var(--cell, 34px);
+        border: none;
+        border-radius: 4px;
+        background: #2f3b50;
+        color: #f8fafc;
+        font-weight: 700;
+        font-size: calc(var(--cell, 34px) * 0.48);
+        font-variant-numeric: tabular-nums;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        padding: 0;
+        transition: background 0.1s ease;
+      }
+      .cell:hover:not(.open) {
+        background: #3d4c66;
+      }
+      .cell.open {
+        background: #161d28;
+        cursor: default;
+      }
+      .cell.mine {
+        background: #991b1b;
+      }
+      .cell.flag {
+        color: #fb7185;
+      }
+      .n1 { color: #60a5fa; }
+      .n2 { color: #34d399; }
+      .n3 { color: #f87171; }
+      .n4 { color: #a78bfa; }
+      .n5 { color: #fbbf24; }
+      .n6 { color: #2dd4bf; }
+      .n7 { color: #f1f5f9; }
+      .n8 { color: #94a3b8; }
+      .status {
+        font-size: 14px;
+        color: #cbd5e1;
+        min-height: 20px;
+      }
+      .hint {
+        font-size: 12px;
+        color: #8290a5;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="hud">
+      <div class="stats">
+        <div>
+          <span class="stat-label">Mines</span>
+          <span class="stat-val" id="minesLeft">10</span>
+        </div>
+        <div>
+          <span class="stat-label">Time</span>
+          <span class="stat-val" id="timer">0</span>
+        </div>
+      </div>
+      <div class="actions">
+        <select id="diffSelect" aria-label="Difficulty">
+          <option value="easy">9×9</option>
+          <option value="medium">12×12</option>
+        </select>
+        <button type="button" id="flagModeBtn">Flag: Off</button>
+        <button type="button" class="primary" id="newBtn">New Board</button>
+      </div>
+    </div>
+
+    <div class="grid" id="grid"></div>
+    <p class="status" id="status"></p>
+    <p class="hint">Left-click to reveal · Right-click (or Flag toggle) to mark mines</p>
+
+    <script>
+      const gridEl = document.getElementById("grid");
+      const minesLeftEl = document.getElementById("minesLeft");
+      const timerEl = document.getElementById("timer");
+      const statusEl = document.getElementById("status");
+      const diffSelect = document.getElementById("diffSelect");
+      const flagModeBtn = document.getElementById("flagModeBtn");
+
+      const CONFIG = {
+        easy: { size: 9, mines: 10, cell: 38 },
+        medium: { size: 12, mines: 22, cell: 30 },
+      };
+
+      let size = 9;
+      let totalMines = 10;
+      let board = [];
+      let firstClick = true;
+      let gameOver = false;
+      let flagMode = false;
+      let elapsed = 0;
+      let timerId = null;
+
+      function init() {
+        const cfg = CONFIG[diffSelect.value];
+        size = cfg.size;
+        totalMines = cfg.mines;
+        clearInterval(timerId);
+        timerId = null;
+        elapsed = 0;
+        firstClick = true;
+        gameOver = false;
+        timerEl.textContent = "0";
+        minesLeftEl.textContent = String(totalMines);
+        statusEl.textContent = "";
+
+        gridEl.style.gridTemplateColumns = `repeat(${size}, var(--cell))`;
+        gridEl.style.setProperty("--cell", `${cfg.cell}px`);
+        gridEl.innerHTML = "";
+        board = [];
+
+        for (let r = 0; r < size; r++) {
+          const row = [];
+          for (let c = 0; c < size; c++) {
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "cell";
+            btn.setAttribute("aria-label", `Row ${r + 1}, Column ${c + 1}`);
+            btn.addEventListener("click", () => handleReveal(r, c));
+            btn.addEventListener("contextmenu", (e) => {
+              e.preventDefault();
+              handleFlag(r, c);
+            });
+            gridEl.appendChild(btn);
+            row.push({ r, c, mine: false, open: false, flag: false, count: 0, el: btn });
+          }
+          board.push(row);
+        }
+      }
+
+      function neighbors(r, c) {
+        const list = [];
+        for (let dr = -1; dr <= 1; dr++) {
+          for (let dc = -1; dc <= 1; dc++) {
+            if (dr === 0 && dc === 0) continue;
+            const nr = r + dr;
+            const nc = c + dc;
+            if (nr >= 0 && nr < size && nc >= 0 && nc < size) list.push(board[nr][nc]);
+          }
+        }
+        return list;
+      }
+
+      function placeMines(safeR, safeC) {
+        let placed = 0;
+        while (placed < totalMines) {
+          const r = Math.floor(Math.random() * size);
+          const c = Math.floor(Math.random() * size);
+          if (board[r][c].mine) continue;
+          if (Math.abs(r - safeR) <= 1 && Math.abs(c - safeC) <= 1) continue;
+          board[r][c].mine = true;
+          placed++;
+        }
+        for (let r = 0; r < size; r++) {
+          for (let c = 0; c < size; c++) {
+            board[r][c].count = neighbors(r, c).filter((n) => n.mine).length;
+          }
+        }
+      }
+
+      function startTimer() {
+        timerId = setInterval(() => {
+          elapsed++;
+          timerEl.textContent = String(elapsed);
+        }, 1000);
+      }
+
+      function updateMineCounter() {
+        const flagged = board.flat().filter((cell) => cell.flag).length;
+        minesLeftEl.textContent = String(totalMines - flagged);
+      }
+
+      function handleFlag(r, c) {
+        if (gameOver) return;
+        const cell = board[r][c];
+        if (cell.open) return;
+        cell.flag = !cell.flag;
+        cell.el.classList.toggle("flag", cell.flag);
+        cell.el.textContent = cell.flag ? "⚑" : "";
+        updateMineCounter();
+      }
+
+      function revealCell(cell) {
+        if (cell.open || cell.flag) return;
+        cell.open = true;
+        cell.el.classList.add("open");
+        if (cell.mine) {
+          cell.el.classList.add("mine");
+          cell.el.textContent = "✕";
+          return;
+        }
+        if (cell.count > 0) {
+          cell.el.textContent = String(cell.count);
+          cell.el.classList.add(`n${cell.count}`);
+        } else {
+          for (const n of neighbors(cell.r, cell.c)) {
+            if (!n.open && !n.mine) revealCell(n);
+          }
+        }
+      }
+
+      function handleReveal(r, c) {
+        if (gameOver) return;
+        if (flagMode) return handleFlag(r, c);
+        const cell = board[r][c];
+        if (cell.flag || cell.open) return;
+
+        if (firstClick) {
+          firstClick = false;
+          placeMines(r, c);
+          startTimer();
+        }
+
+        if (cell.mine) {
+          gameOver = true;
+          clearInterval(timerId);
+          for (const c2 of board.flat()) {
+            if (c2.mine) {
+              c2.el.classList.add("open", "mine");
+              c2.el.textContent = "✕";
+            }
+          }
+          statusEl.textContent = "You hit a mine. Click New Board to try again.";
+          return;
+        }
+
+        revealCell(cell);
+        checkWin();
+      }
+
+      function checkWin() {
+        const unopenedSafe = board.flat().filter((c) => !c.mine && !c.open).length;
+        if (unopenedSafe === 0) {
+          gameOver = true;
+          clearInterval(timerId);
+          for (const c of board.flat()) {
+            if (c.mine && !c.flag) {
+              c.el.classList.add("flag");
+              c.el.textContent = "⚑";
+            }
+          }
+          minesLeftEl.textContent = "0";
+          statusEl.textContent = `Board cleared in ${elapsed}s.`;
+        }
+      }
+
+      diffSelect.addEventListener("change", init);
+      document.getElementById("newBtn").addEventListener("click", init);
+      flagModeBtn.addEventListener("click", () => {
+        flagMode = !flagMode;
+        flagModeBtn.textContent = flagMode ? "Flag: On" : "Flag: Off";
+        flagModeBtn.classList.toggle("flag-active", flagMode);
+      });
+
+      init();
+    </script>
+  </body>
+</html>

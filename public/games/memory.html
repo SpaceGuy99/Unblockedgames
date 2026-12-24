@@ -1,0 +1,284 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Memory Match</title>
+    <style>
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      html,
+      body {
+        height: 100%;
+        background: #0e1218;
+        color: #f3f5f8;
+        font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        overflow: hidden;
+      }
+      body {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        padding: 16px;
+        gap: 16px;
+        user-select: none;
+      }
+      .hud {
+        width: min(460px, 100%);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+      }
+      .stats {
+        display: flex;
+        gap: 20px;
+        font-variant-numeric: tabular-nums;
+      }
+      .stat-label {
+        font-size: 11px;
+        color: #9aa6b8;
+        display: block;
+      }
+      .stat-val {
+        font-size: 20px;
+        font-weight: 700;
+      }
+      button {
+        background: #2557d6;
+        color: #ffffff;
+        border: none;
+        border-radius: 6px;
+        padding: 8px 14px;
+        font-size: 13px;
+        font-weight: 600;
+        cursor: pointer;
+      }
+      button:hover {
+        background: #3366e6;
+      }
+      .grid {
+        width: min(460px, 100%);
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 10px;
+      }
+      .card {
+        aspect-ratio: 1 / 1;
+        border: 1px solid #2b3a55;
+        border-radius: 10px;
+        background: #1d3566;
+        color: transparent;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        transition: transform 0.16s ease, background 0.16s ease, border-color 0.16s ease;
+        padding: 0;
+      }
+      .card:hover:not(.flipped):not(.matched) {
+        transform: translateY(-2px);
+        background: #254380;
+      }
+      .card.flipped,
+      .card.matched {
+        background: #f5f7fa;
+        border-color: #d8e0ec;
+      }
+      .card.matched {
+        opacity: 0.72;
+        cursor: default;
+      }
+      .card svg {
+        width: 44%;
+        height: 44%;
+        opacity: 0;
+        transform: scale(0.8);
+        transition: opacity 0.14s ease, transform 0.14s ease;
+      }
+      .card.flipped svg,
+      .card.matched svg {
+        opacity: 1;
+        transform: scale(1);
+      }
+      .status {
+        font-size: 14px;
+        color: #cbd5e1;
+        min-height: 20px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="hud">
+      <div class="stats">
+        <div>
+          <span class="stat-label">Moves</span>
+          <span class="stat-val" id="moves">0</span>
+        </div>
+        <div>
+          <span class="stat-label">Pairs</span>
+          <span class="stat-val" id="pairs">0/8</span>
+        </div>
+        <div>
+          <span class="stat-label">Time</span>
+          <span class="stat-val" id="timer">0s</span>
+        </div>
+      </div>
+      <button type="button" id="newBtn">New Deal</button>
+    </div>
+
+    <div class="grid" id="grid"></div>
+    <p class="status" id="status">Flip two cards to find matching geometric pairs.</p>
+
+    <script>
+      const SHAPES = [
+        {
+          id: "circle",
+          color: "#ef5a4a",
+          svg: '<circle cx="12" cy="12" r="8" fill="#ef5a4a"/>',
+        },
+        {
+          id: "square",
+          color: "#2557d6",
+          svg: '<rect x="5" y="5" width="14" height="14" rx="2" fill="#2557d6"/>',
+        },
+        {
+          id: "triangle",
+          color: "#f59e0b",
+          svg: '<polygon points="12,4 20,19 4,19" fill="#f59e0b"/>',
+        },
+        {
+          id: "diamond",
+          color: "#10b981",
+          svg: '<polygon points="12,3 21,12 12,21 3,12" fill="#10b981"/>',
+        },
+        {
+          id: "ring",
+          color: "#8b5cf6",
+          svg: '<circle cx="12" cy="12" r="7" fill="none" stroke="#8b5cf6" stroke-width="4"/>',
+        },
+        {
+          id: "cross",
+          color: "#0ea5e9",
+          svg: '<path d="M9 4h6v5h5v6h-5v5H9v-5H4V9h5z" fill="#0ea5e9"/>',
+        },
+        {
+          id: "star",
+          color: "#d97706",
+          svg: '<polygon points="12,3 14.9,9 21.5,9.6 16.5,14 18,20.5 12,17 6,20.5 7.5,14 2.5,9.6 9.1,9" fill="#d97706"/>',
+        },
+        {
+          id: "hex",
+          color: "#0f766e",
+          svg: '<polygon points="12,3 20,7.5 20,16.5 12,21 4,16.5 4,7.5" fill="#0f766e"/>',
+        },
+      ];
+
+      const gridEl = document.getElementById("grid");
+      const movesEl = document.getElementById("moves");
+      const pairsEl = document.getElementById("pairs");
+      const timerEl = document.getElementById("timer");
+      const statusEl = document.getElementById("status");
+
+      let first = null;
+      let second = null;
+      let lock = false;
+      let moves = 0;
+      let matched = 0;
+      let elapsed = 0;
+      let timerId = null;
+      let started = false;
+
+      function shuffle(arr) {
+        const copy = arr.slice();
+        for (let i = copy.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [copy[i], copy[j]] = [copy[j], copy[i]];
+        }
+        return copy;
+      }
+
+      function init() {
+        clearInterval(timerId);
+        timerId = null;
+        first = null;
+        second = null;
+        lock = false;
+        moves = 0;
+        matched = 0;
+        elapsed = 0;
+        started = false;
+        movesEl.textContent = "0";
+        pairsEl.textContent = "0/8";
+        timerEl.textContent = "0s";
+        statusEl.textContent = "Flip two cards to find matching geometric pairs.";
+
+        const deck = shuffle([...SHAPES, ...SHAPES]);
+        gridEl.innerHTML = "";
+        deck.forEach((shape, idx) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "card";
+          btn.dataset.shape = shape.id;
+          btn.setAttribute("aria-label", `Card ${idx + 1}`);
+          btn.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true">${shape.svg}</svg>`;
+          btn.addEventListener("click", () => flip(btn));
+          gridEl.appendChild(btn);
+        });
+      }
+
+      function startTimer() {
+        if (started) return;
+        started = true;
+        timerId = setInterval(() => {
+          elapsed++;
+          timerEl.textContent = `${elapsed}s`;
+        }, 1000);
+      }
+
+      function flip(btn) {
+        if (lock || btn.classList.contains("flipped") || btn.classList.contains("matched")) return;
+        startTimer();
+        btn.classList.add("flipped");
+
+        if (!first) {
+          first = btn;
+          return;
+        }
+
+        second = btn;
+        moves++;
+        movesEl.textContent = String(moves);
+
+        if (first.dataset.shape === second.dataset.shape) {
+          first.classList.add("matched");
+          second.classList.add("matched");
+          first = null;
+          second = null;
+          matched++;
+          pairsEl.textContent = `${matched}/8`;
+          if (matched === SHAPES.length) {
+            clearInterval(timerId);
+            statusEl.textContent = `All pairs matched in ${moves} moves and ${elapsed}s.`;
+          }
+        } else {
+          lock = true;
+          setTimeout(() => {
+            first.classList.remove("flipped");
+            second.classList.remove("flipped");
+            first = null;
+            second = null;
+            lock = false;
+          }, 650);
+        }
+      }
+
+      document.getElementById("newBtn").addEventListener("click", init);
+      init();
+    </script>
+  </body>
+</html>

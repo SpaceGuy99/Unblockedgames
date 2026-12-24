@@ -1,0 +1,62 @@
+[
+  {
+    "id": "snake",
+    "title": "Snake",
+    "category": "Arcade",
+    "players": "Single Player",
+    "controls": "Arrows or WASD",
+    "description": "Guide the snake around the grid, eat apples to grow longer, and avoid crashing into the walls or your own tail.",
+    "thumbnail": "/src/assets/images/cover_snake_1798092755702.jpg",
+    "iframe": "<iframe src=\"./games/snake.html\" title=\"Snake\" allowfullscreen></iframe>"
+  },
+  {
+    "id": "2048",
+    "title": "2048",
+    "category": "Puzzle",
+    "players": "Single Player",
+    "controls": "Arrows, WASD, or Swipe",
+    "description": "Slide numbered ceramic tiles across the board to combine matching values and build the 2048 tile before the tray fills up.",
+    "thumbnail": "/src/assets/images/cover_2048_1798092756692.jpg",
+    "iframe": "<iframe src=\"./games/2048.html\" title=\"2048\" allowfullscreen></iframe>"
+  },
+  {
+    "id": "breakout",
+    "title": "Brick Breaker",
+    "category": "Arcade",
+    "players": "Single Player",
+    "controls": "Mouse or Arrow Keys",
+    "description": "Bounce the ball off your paddle to clear every row of bricks across escalating levels without dropping all three lives.",
+    "thumbnail": "/src/assets/images/cover_breakout_1798092756490.jpg",
+    "iframe": "<iframe src=\"./games/breakout.html\" title=\"Brick Breaker\" allowfullscreen></iframe>"
+  },
+  {
+    "id": "minesweeper",
+    "title": "Minesweeper",
+    "category": "Strategy",
+    "players": "Single Player",
+    "controls": "Left-click Reveal, Right-click Flag",
+    "description": "Use the number clues on uncovered tiles to deduce where every hidden mine sits and clear the board as fast as possible.",
+    "thumbnail": "/src/assets/images/cover_minesweeper_1798092758250.jpg",
+    "iframe": "<iframe src=\"./games/minesweeper.html\" title=\"Minesweeper\" allowfullscreen></iframe>"
+  },
+  {
+    "id": "pong",
+    "title": "Retro Pong",
+    "category": "Classic",
+    "players": "1P or 2P Local",
+    "controls": "W/S and Up/Down Arrows",
+    "description": "Face off against the computer or a friend in the classic table-tennis duel. First player to reach 7 points takes the match.",
+    "thumbnail": "/src/assets/images/cover_pong_1798092757603.jpg",
+    "iframe": "<iframe src=\"./games/pong.html\" title=\"Retro Pong\" allowfullscreen></iframe>"
+  },
+  {
+    "id": "memory",
+    "title": "Memory Match",
+    "category": "Puzzle",
+    "players": "Single Player",
+    "controls": "Mouse or Touch",
+    "description": "Flip cards two at a time and remember their geometric symbols to match every pair in as few moves and seconds as possible.",
+    "thumbnail": "/src/assets/images/cover_memory_1798092758561.jpg",
+    "iframe": "<iframe src=\"./games/memory.html\" title=\"Memory Match\" allowfullscreen></iframe>"
+  }
+]
