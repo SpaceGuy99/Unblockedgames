@@ -18,5 +18,15 @@
     "description": "Build synergistic poker hands, unlock game-changing jokers, and push your chip multipliers higher across escalating blinds.",
     "thumbnail": "./src/assets/images/cover_balatro_1798098289057.jpg",
     "iframe": "<iframe id=\"gameFrame\" src=\"https://script.google.com/macros/s/AKfycbxj5pRKuPYl30OlHCBICZRhFSxMGGrZ_qMbtso9enrgIJrpRDoEE1LydYKkY0_cLNOWZQ/exec\" title=\"Balatro Unblocked\" referrerpolicy=\"no-referrer-when-downgrade\" allow=\"fullscreen; autoplay; gamepad; clipboard-read; clipboard-write\" allowfullscreen=\"\" style=\"width: 100%; height: 100%;\"></iframe>"
+  },
+  {
+    "id": "pokemon-radical-red",
+    "title": "Pokemon Radical Red v4.1",
+    "category": "RPG",
+    "players": "Single Player",
+    "controls": "Keyboard or On-Screen Controls",
+    "description": "Challenge gym leaders and build a winning team in this enhanced GBA classic featuring expanded rosters and tougher battles.",
+    "thumbnail": "./src/assets/images/cover_radical_red_1798104425627.jpg",
+    "iframe": "<iframe style=\"max-width: 100%;\" src=\"https://www.retrogames.cc/embed/46552-pokemon-radical-red-v4-1.html\" rel=\"nofollow\" id=\"gameFrame\" width=\"100%\" height=\"100%\" frameborder=\"no\" allowfullscreen=\"true\" webkitallowfullscreen=\"true\" mozallowfullscreen=\"true\" scrolling=\"no\"></iframe>"
   }
 ]

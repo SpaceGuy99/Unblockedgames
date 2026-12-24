@@ -114,6 +114,10 @@ function parseIframeConfig(rawInput, fallbackTitle = "Game") {
     src = input;
   }
 
+  if (src.startsWith("//")) {
+    src = `https:${src}`;
+  }
+
   if (!isSafeEmbedUrl(src)) return null;
 
   const cleanTag = `<iframe src="${escapeAttr(src)}" title="${escapeAttr(title)}" allowfullscreen></iframe>`;
@@ -413,7 +417,7 @@ function mountIframe(game) {
   iframe.setAttribute("loading", "eager");
   iframe.setAttribute(
     "sandbox",
-    "allow-scripts allow-same-origin allow-pointer-lock allow-forms allow-popups"
+    "allow-scripts allow-same-origin allow-pointer-lock allow-forms allow-popups allow-downloads"
   );
   iframe.referrerPolicy = parsed.referrerpolicy;
   iframe.addEventListener("error", () => {
