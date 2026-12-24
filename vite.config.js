@@ -10,9 +10,9 @@ export default defineConfig(() => {
     plugins: [
       react(),
       tailwindcss(),
-      // Copies src/assets into dist/ so root-relative URLs like
-      // "/src/assets/images/..." (e.g. generate_image output) still resolve
-      // in production builds. Do not remove.
+      // Copies root static assets (src/assets, games/, games.json) into dist/
+      // so root-relative and ./ paths work on both GitHub Pages (no build) and
+      // Vite production builds. Do not remove.
       {
         name: 'copy-unbundled-src-assets',
         apply: 'build',
@@ -20,11 +20,25 @@ export default defineConfig(() => {
           if (error) {
             return;
           }
-          const distDir = path.resolve(import.meta.dirname, 'dist');
-          const srcAssets = path.resolve(import.meta.dirname, 'src/assets');
+          const rootDir = import.meta.dirname;
+          const distDir = path.resolve(rootDir, 'dist');
+          if (!fs.existsSync(distDir)) {
+            return;
+          }
+          const srcAssets = path.resolve(rootDir, 'src/assets');
           const distAssets = path.resolve(distDir, 'src/assets');
-          if (fs.existsSync(distDir) && fs.existsSync(srcAssets)) {
+          if (fs.existsSync(srcAssets)) {
             fs.cpSync(srcAssets, distAssets, {recursive: true, force: true});
+          }
+          const gamesDir = path.resolve(rootDir, 'games');
+          const distGames = path.resolve(distDir, 'games');
+          if (fs.existsSync(gamesDir)) {
+            fs.cpSync(gamesDir, distGames, {recursive: true, force: true});
+          }
+          const gamesJson = path.resolve(rootDir, 'games.json');
+          const distGamesJson = path.resolve(distDir, 'games.json');
+          if (fs.existsSync(gamesJson)) {
+            fs.copyFileSync(gamesJson, distGamesJson);
           }
         },
       },
