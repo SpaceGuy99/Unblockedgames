@@ -776,13 +776,13 @@ function wireEvents() {
 async function init() {
   wireEvents();
   try {
-    const res = await fetch("/games.json", { cache: "no-store" });
+    const res = await fetch("./games.json", { cache: "no-store" });
     if (!res.ok) throw new Error(`Failed to load games.json (${res.status})`);
     const data = await res.json();
     if (!Array.isArray(data)) throw new Error("games.json must contain an array");
     state.baseGames = data;
   } catch (err) {
-    els.jsonPreviewCode.textContent = "Could not load /games.json.";
+    els.jsonPreviewCode.textContent = "Could not load ./games.json.";
     showToast("Could not load games.json");
   }
   handleHashRoute();
